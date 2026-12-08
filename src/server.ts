@@ -3,10 +3,12 @@ dotenv.config();
 
 import app from './app';
 import { connectDatabase } from './config/database';
+import { getJwtSecret } from './config/env';
 
 const PORT = process.env.PORT || 5001;
 
 async function startServer() {
+  getJwtSecret(); // JWT_SECRET bo'lmasa server ishga tushmaydi
   await connectDatabase();
 
   app.listen(PORT, () => {

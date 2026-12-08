@@ -10,8 +10,25 @@ import { errorHandler } from './middleware/errorHandler';
 
 const app: Application = express();
 
+// CORS: ruxsat etilgan manzillar CLIENT_URL env'dan (vergul bilan ajratilgan ro'yxat)
+export const parseAllowedOrigins = (value: string | undefined): string[] =>
+  (value || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter((o) => o && o !== '*');
+
+const allowedOrigins = parseAllowedOrigins(process.env.CLIENT_URL);
+
 // Middleware
-app.use(cors({ origin: '*' }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Origin yo'q so'rovlar (mobil ilova, curl, server-to-server) CORS ga tegishli emas
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+  })
+);
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(morgan('dev'));

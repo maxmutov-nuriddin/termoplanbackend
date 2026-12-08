@@ -22,3 +22,11 @@ test_termoplan_loyiha.pdf
 
 # macOS
 .DS_Store
+
+# Added: keep secrets and build artifacts out of git
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.pdf

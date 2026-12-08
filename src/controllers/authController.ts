@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { User } from '../models/User';
 import { Project } from '../models/Project';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { getJwtSecret } from '../config/env';
 
 export class AuthController {
   public static async register(req: Request, res: Response): Promise<void> {
@@ -31,7 +32,7 @@ export class AuthController {
       });
       await user.save();
 
-      const secret = process.env.JWT_SECRET || 'termoplan_super_secret_jwt_key_2026';
+      const secret = getJwtSecret();
       const token = jwt.sign({ userId: user._id, role: user.role }, secret, { expiresIn: '30d' });
 
       res.status(201).json({
@@ -71,7 +72,7 @@ export class AuthController {
         return;
       }
 
-      const secret = process.env.JWT_SECRET || 'termoplan_super_secret_jwt_key_2026';
+      const secret = getJwtSecret();
       const token = jwt.sign({ userId: user._id, role: user.role }, secret, { expiresIn: '30d' });
 
       res.status(200).json({
