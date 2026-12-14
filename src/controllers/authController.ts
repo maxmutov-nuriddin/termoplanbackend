@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
+import { resolveSelfRegisterRole } from '../config/roles';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User';
 import { Project } from '../models/Project';
@@ -27,7 +28,7 @@ export class AuthController {
         email: email.toLowerCase(),
         password: hashedPassword,
         phone,
-        role: role || 'user',
+        role: resolveSelfRegisterRole(role),
         company,
       });
       await user.save();

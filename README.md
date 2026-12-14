@@ -1,5 +1,9 @@
 # TermoPlan — Backend API
 
+[![CI](https://github.com/maxmutov-nuriddin/termoplanbackend/actions/workflows/ci.yml/badge.svg)](https://github.com/maxmutov-nuriddin/termoplanbackend/actions/workflows/ci.yml)
+
+Docs: [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
+
 REST API for **TermoPlan**, a smart seasonal microclimate design platform. It stores projects and rooms, runs heating / cooling / insolation calculations, builds cost estimates (smeta) and generates PDF reports.
 
 ## Features
