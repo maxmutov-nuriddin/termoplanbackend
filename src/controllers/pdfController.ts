@@ -6,11 +6,13 @@ import { Smeta } from '../models/Smeta';
 import { CalculationService } from '../services/calculationService';
 import { generateProjectPdfBuffer } from '../services/pdfService';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { ensureProjectAccess } from '../middleware/ownership';
 
 export class PdfController {
   public static async exportProjectPdf(req: AuthRequest, res: Response): Promise<void> {
     try {
       const projectId = Array.isArray(req.params.projectId) ? req.params.projectId[0] : req.params.projectId;
+      if (!(await ensureProjectAccess(req, res, projectId))) return;
       let project = null;
       try {
         project = await Project.findById(projectId);

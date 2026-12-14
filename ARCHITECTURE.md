@@ -30,7 +30,7 @@ models/           Mongoose schemas: User, Project, Room, Calculation, Smeta
 | Engineering formulas live in `algorithms/` as pure functions | They are the core of the product and must be unit-testable without MongoDB (`src/__tests__/calculations.test.ts`). |
 | Controllers contain no calculation logic | Keeps HTTP handling replaceable and keeps formulas reusable from the PDF service. |
 | Stateless JWT auth (30-day expiry) | The mobile client keeps the token; the server needs no session store. Trade-off: no server-side revocation. |
-| Ownership check in every project/room/calculation handler | A user can only read or change their own projects; `support` and `admin` can read all. |
+| Shared ownership check (`middleware/ownership.ts`) used by project, room, calculation, smeta and PDF handlers | A user can only read or change their own projects and everything under them; `support` and `admin` can access all. Room updates cannot change `projectId`. |
 | Self-registration cannot grant `support` or `admin` | Privileged roles are assigned out of band (`src/config/roles.ts`, covered by tests). |
 | Server recomputes smeta totals | The client sends quantities and unit prices only; `totalPriceUzs`, category totals and grand totals are always calculated on the server, so clients cannot send forged totals. |
 | `CLIENT_URL` allowlist instead of `*` | Browser origins must be listed explicitly. Requests without `Origin` (mobile app, curl) are unaffected. |
@@ -49,6 +49,7 @@ models/           Mongoose schemas: User, Project, Room, Calculation, Smeta
 - `cors.test.ts`: origin parsing.
 - `auth.test.ts`: JWT middleware (missing, malformed, wrongly signed, valid token) and secret validation.
 - `roles.test.ts`: privilege-escalation guard on registration.
+- `ownership.test.ts`: who may access a project (owner, support/admin, legacy ownerless projects).
 
 CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push and pull request.
 

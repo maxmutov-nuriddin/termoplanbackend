@@ -1,11 +1,13 @@
 import { Response } from 'express';
 import { Smeta } from '../models/Smeta';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { ensureProjectAccess } from '../middleware/ownership';
 
 export class SmetaController {
   public static async getProjectSmeta(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { projectId } = req.params;
+      if (!(await ensureProjectAccess(req, res, projectId))) return;
       const smeta = await Smeta.findOne({ projectId });
       if (!smeta) {
         res.status(404).json({ success: false, message: 'Ushbu loyiha uchun smeta hali shakllantirilmagan' });
@@ -24,6 +26,7 @@ export class SmetaController {
   public static async updateSmeta(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { projectId } = req.params;
+      if (!(await ensureProjectAccess(req, res, projectId))) return;
       const { items } = req.body;
 
       if (!items || !Array.isArray(items)) {

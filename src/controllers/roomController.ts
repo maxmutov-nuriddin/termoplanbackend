@@ -3,6 +3,7 @@ import { Room } from '../models/Room';
 import { Project } from '../models/Project';
 import { Calculation } from '../models/Calculation';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { ensureProjectAccess } from '../middleware/ownership';
 
 export class RoomController {
   public static async createRoom(req: AuthRequest, res: Response): Promise<void> {
@@ -13,6 +14,7 @@ export class RoomController {
         res.status(404).json({ success: false, message: 'Loyiha topilmadi' });
         return;
       }
+      if (!(await ensureProjectAccess(req, res, projectId))) return;
 
       const roomData = req.body;
       const room = new Room({
@@ -39,11 +41,15 @@ export class RoomController {
   public static async updateRoom(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { roomId } = req.params;
-      const room = await Room.findByIdAndUpdate(roomId, req.body, { new: true });
-      if (!room) {
+      const existing = await Room.findById(roomId);
+      if (!existing) {
         res.status(404).json({ success: false, message: 'Xona topilmadi' });
         return;
       }
+      if (!(await ensureProjectAccess(req, res, existing.projectId))) return;
+      // projectId va _id ni so'rov orqali o'zgartirib bo'lmaydi
+      const { projectId: _p, _id: _i, ...changes } = req.body;
+      const room = await Room.findByIdAndUpdate(roomId, changes, { new: true });
 
       res.status(200).json({
         success: true,
@@ -63,6 +69,7 @@ export class RoomController {
         res.status(404).json({ success: false, message: 'Xona topilmadi' });
         return;
       }
+      if (!(await ensureProjectAccess(req, res, room.projectId))) return;
 
       const calculation = await Calculation.findOne({ roomId });
 
@@ -79,6 +86,12 @@ export class RoomController {
   public static async deleteRoom(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { roomId } = req.params;
+      const found = await Room.findById(roomId);
+      if (!found) {
+        res.status(404).json({ success: false, message: 'Xona topilmadi' });
+        return;
+      }
+      if (!(await ensureProjectAccess(req, res, found.projectId))) return;
       const room = await Room.findByIdAndDelete(roomId);
       if (!room) {
         res.status(404).json({ success: false, message: 'Xona topilmadi' });
